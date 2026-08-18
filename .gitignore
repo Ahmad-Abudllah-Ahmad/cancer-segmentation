@@ -1,4 +1,6 @@
 data/sample_test_data/
+*.zip
+sample_test_data.zip
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
