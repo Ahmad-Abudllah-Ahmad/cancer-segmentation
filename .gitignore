@@ -1,4 +1,5 @@
-data/sample_test_data/
+*.npy
+*.pkl.gz
 *.zip
 sample_test_data.zip
 
