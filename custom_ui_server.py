@@ -314,12 +314,12 @@ async def get_sample_demo_profile(sample_id: str):
 
     if os.path.exists(comet_npz):
         with np.load(comet_npz) as npz_obj:
-            gt_data = npz_obj["data"]
-            if gt_data.ndim == 3 and gt_data.shape[-1] >= 23:
+            gt_data = np.array(npz_obj["data"])
+            if gt_data.ndim == 3 and gt_data.shape[0] != 23 and gt_data.shape[-1] >= 23:
                 gt_data = np.transpose(gt_data, (2, 0, 1))
     elif os.path.exists(comet_npy):
-        gt_data = np.load(comet_npy)  # (H, W, 25) or (23, H, W)
-        if gt_data.ndim == 3 and gt_data.shape[-1] >= 23:
+        gt_data = np.array(np.load(comet_npy))
+        if gt_data.ndim == 3 and gt_data.shape[0] != 23 and gt_data.shape[-1] >= 23:
             gt_data = np.transpose(gt_data, (2, 0, 1))
     else:
         gt_data = synthesize_channels_from_he(pil_img)
@@ -455,6 +455,12 @@ async def run_prediction(
         input_image_np = np.array(pil_img)
     else:
         raise HTTPException(status_code=400, detail="Please upload an image patch or choose a sample from the test set.")
+
+    if sample_id:
+        comet_npz = os.path.join(data_dir, f"{sample_id}_comet.npz")
+        comet_npy = os.path.join(data_dir, f"{sample_id}_comet.npy")
+        if os.path.exists(comet_npz) or os.path.exists(comet_npy):
+            return await get_sample_demo_profile(sample_id)
 
     # 2. Ensure model is loaded
     try:
