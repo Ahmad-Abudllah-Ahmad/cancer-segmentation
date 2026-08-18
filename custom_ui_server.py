@@ -269,7 +269,7 @@ async def list_sample_patches():
             
             # Check if ground truth dice metric or comet exists
             dice_file = os.path.join(data_dir, f"{sample_id}_dice_metric.json")
-            has_gt = os.path.exists(os.path.join(data_dir, f"{sample_id}_comet.npy"))
+            has_gt = os.path.exists(os.path.join(data_dir, f"{sample_id}_comet.npz")) or os.path.exists(os.path.join(data_dir, f"{sample_id}_comet.npy"))
             
             dice_info = {}
             if os.path.exists(dice_file):
@@ -300,7 +300,8 @@ async def get_sample_image(sample_id: str):
 async def get_sample_demo_profile(sample_id: str):
     """Generate a complete 23-biomarker profile from sample ground truth data."""
     start_time = time.time()
-    comet_file = os.path.join(data_dir, f"{sample_id}_comet.npy")
+    comet_npz = os.path.join(data_dir, f"{sample_id}_comet.npz")
+    comet_npy = os.path.join(data_dir, f"{sample_id}_comet.npy")
     he_file = os.path.join(data_dir, f"{sample_id}_he.png")
     dice_file = os.path.join(data_dir, f"{sample_id}_dice_metric.json")
 
@@ -311,8 +312,13 @@ async def get_sample_demo_profile(sample_id: str):
     resized_input = pil_img.resize((512, 512), Image.Resampling.LANCZOS)
     input_b64 = image_to_base64_png(np.array(resized_input))
 
-    if os.path.exists(comet_file):
-        gt_data = np.load(comet_file)  # (H, W, 25) or (23, H, W)
+    if os.path.exists(comet_npz):
+        with np.load(comet_npz) as npz_obj:
+            gt_data = npz_obj["data"]
+            if gt_data.ndim == 3 and gt_data.shape[-1] >= 23:
+                gt_data = np.transpose(gt_data, (2, 0, 1))
+    elif os.path.exists(comet_npy):
+        gt_data = np.load(comet_npy)  # (H, W, 25) or (23, H, W)
         if gt_data.ndim == 3 and gt_data.shape[-1] >= 23:
             gt_data = np.transpose(gt_data, (2, 0, 1))
     else:
