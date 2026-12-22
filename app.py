@@ -11,6 +11,11 @@ import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import warnings
 
+import helpers.date_helper
+import helpers.file_helper
+import helpers.string_helper
+import helpers.validation_helper
+
 # Add scripts directory to path to import local modules
 sys.path.append(os.path.join(os.path.dirname(__file__), "scripts"))
 import archs
